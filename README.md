@@ -324,7 +324,7 @@ regenerable intermediate and is listed in `.gitignore`. All of it is produced by
 editing:
 
 ```
-npm run build:video      # voiceover → capture → master → verify (one shot, ~6 min)
+npm run build:video      # voiceover → capture → master → verify (one shot)
 npm run video:audio      # edge-tts narration + word-accurate captions.srt
 npm run video:record     # 1920×1080@2x Playwright choreography + 3 screenshots
 npm run video:master     # captions, chapter pills, ambient bed, H.264 encode
