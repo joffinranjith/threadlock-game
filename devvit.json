@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "threadlock-game",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "index.html",
+        "height": "tall"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": [
+        "SUBMIT_POST",
+        "SUBMIT_COMMENT"
+      ]
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Create a THREADLOCK vault post",
+        "description": "Publish today's tactical vault as an interactive post",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-create"
+      }
+    ]
+  },
+  "dev": {
+    "subreddit": "threadlock_game_dev"
+  },
+  "scripts": {
+    "dev": "vite build --config vite.client.config.ts && vite build --config vite.server.config.ts --watch",
+    "build": "vite build --config vite.client.config.ts && vite build --config vite.server.config.ts"
+  },
+  "sourceIgnores": [
+    "coverage/",
+    "tests/",
+    "*.log",
+    "dist/server/*.map"
+  ]
+}

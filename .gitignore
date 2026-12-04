@@ -1,0 +1,30 @@
+node_modules/
+dist/
+coverage/
+.devvit/
+
+# environment files
+.env*
+!.env.example
+
+# logs and OS/editor scratch
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.threadlock-local.json
+
+# demo video intermediates — the committed deliverables are
+# THREADLOCK_Demo_54s.mp4 and screenshot-1|2|3-*.png
+demo-video/raw/
+demo-video/overlays/
+demo-video/raw_capture.webm
+demo-video/raw-meta.json
+demo-video/voiceover.mp3
+demo-video/captions.srt
+demo-video/timeline.json
+demo-video/verification.json
+demo-video/verify-*.png
+demo-video/overlay-*.png
+demo-video/ffmpeg-command.txt

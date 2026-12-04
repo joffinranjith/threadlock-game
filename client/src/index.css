@@ -1,0 +1,567 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0b0f17;
+  --color-obsidian-2: #080b12;
+  --color-elevated: #131a26;
+  --color-elevated-2: #182132;
+  --color-ember: #ff4500;
+  --color-ember-soft: #ff6a33;
+  --color-lock: #10b981;
+  --color-lock-soft: #34d399;
+  --color-signal: #f59e0b;
+  --color-signal-soft: #fbbf24;
+  --color-ink: #e6edf7;
+  --color-ink-dim: #93a1b5;
+  --color-ink-faint: #5b6a80;
+  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --tl-border: rgba(148, 163, 184, 0.16);
+  --tl-border-strong: rgba(148, 163, 184, 0.28);
+  --tl-glow-lock: 0 0 0 1px rgba(16, 185, 129, 0.55), 0 8px 22px -10px rgba(16, 185, 129, 0.75);
+  --tl-glow-signal: 0 0 0 1px rgba(245, 158, 11, 0.45), 0 8px 20px -12px rgba(245, 158, 11, 0.7);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(255, 69, 0, 0.12), transparent 60%),
+    radial-gradient(80% 60% at 100% 0%, rgba(16, 185, 129, 0.07), transparent 55%),
+    var(--color-obsidian);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Font/colour inheritance comes from Tailwind preflight (@layer base), so utility
+   text sizes and paddings can still win. Only add what preflight does not cover. */
+button {
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}
+
+.tl-shell {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 8px 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tl-panel {
+  background: linear-gradient(180deg, rgba(24, 33, 50, 0.94), rgba(19, 26, 38, 0.96));
+  border: 1px solid var(--tl-border);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -32px rgba(0, 0, 0, 0.95);
+}
+
+/* Compact 24px icon trigger used in the vault header row. */
+.tl-icon {
+  display: inline-flex;
+  height: 24px;
+  width: 24px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid var(--tl-border);
+  background: rgba(11, 15, 23, 0.6);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--color-ink-dim);
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.tl-icon:hover {
+  border-color: rgba(255, 69, 0, 0.5);
+  background: rgba(255, 69, 0, 0.08);
+  color: var(--color-ink);
+}
+
+.tl-icon--on {
+  border-color: rgba(245, 158, 11, 0.6);
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--color-signal-soft);
+}
+
+/* Tiny tier progress pips in the one-row probe meter. */
+.lock-dot {
+  display: inline-flex;
+  height: 15px;
+  width: 15px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 8px;
+  line-height: 1;
+  color: var(--color-ink-faint);
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    color 200ms ease;
+}
+
+.lock-dot--on {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.14);
+  color: #a7f3d0;
+}
+
+.tl-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tl-border-strong), transparent);
+}
+
+.tl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--tl-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim);
+  background: rgba(11, 15, 23, 0.55);
+}
+
+/* Component layer so per-instance utilities (padding, text size, active colours)
+   can override these defaults. */
+@layer components {
+  .tl-btn {
+    border-radius: 9px;
+    border: 1px solid var(--tl-border-strong);
+    background: rgba(11, 15, 23, 0.6);
+    padding: 6px 9px;
+    transition:
+      border-color 160ms ease,
+      background 160ms ease,
+      transform 120ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .tl-btn:hover:not(:disabled) {
+    border-color: rgba(255, 69, 0, 0.55);
+    background: rgba(255, 69, 0, 0.08);
+  }
+
+  .tl-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .tl-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .tl-btn--primary {
+    background: linear-gradient(135deg, #ff4500, #ff7a3d);
+    border-color: rgba(255, 122, 61, 0.8);
+    color: #fff;
+    box-shadow: 0 10px 26px -14px rgba(255, 69, 0, 0.9);
+  }
+
+  .tl-btn--primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ff5214, #ff8a52);
+  }
+}
+
+/* ----------------------------- vault grid ------------------------------- */
+
+.tl-grid {
+  display: grid;
+  max-width: 400px;
+  margin: 0 auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+@media (min-width: 420px) {
+  .tl-grid {
+    gap: 5px;
+  }
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 2px 1px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--tl-border);
+  background:
+    linear-gradient(180deg, rgba(26, 36, 54, 0.9), rgba(15, 21, 32, 0.95));
+  overflow: hidden;
+  text-align: center;
+  transition:
+    transform 140ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 200ms ease,
+    opacity 200ms ease;
+}
+
+.tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(255, 69, 0, 0.5);
+  box-shadow: 0 10px 22px -18px rgba(255, 69, 0, 0.9);
+}
+
+.tile:disabled {
+  cursor: default;
+}
+
+.tile--focused {
+  border-color: var(--color-ember);
+  box-shadow: 0 0 0 1px var(--color-ember);
+}
+
+.tile--locked {
+  background: linear-gradient(160deg, rgba(16, 185, 129, 0.26), rgba(6, 78, 59, 0.28)), #101a21;
+  border-color: rgba(16, 185, 129, 0.7);
+  box-shadow: var(--tl-glow-lock);
+  animation: lock-snap 420ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.tile--locked[data-tier="KEYSTONE"] {
+  background: linear-gradient(160deg, rgba(251, 191, 36, 0.28), rgba(120, 53, 15, 0.3)), #1b1a12;
+  border-color: rgba(251, 191, 36, 0.75);
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.6),
+    0 10px 26px -12px rgba(251, 191, 36, 0.8);
+}
+
+.tile--resonance {
+  background: linear-gradient(160deg, rgba(245, 158, 11, 0.18), rgba(30, 24, 12, 0.7)), #151b26;
+  border-color: rgba(245, 158, 11, 0.55);
+  box-shadow: var(--tl-glow-signal);
+}
+
+.tile--static {
+  background: #0d121b;
+  border-color: rgba(100, 116, 139, 0.22);
+  opacity: 0.62;
+}
+
+.tile--static .tile__label {
+  text-decoration: line-through;
+  text-decoration-color: rgba(148, 163, 184, 0.5);
+}
+
+.tile__coord {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-faint);
+}
+
+.tile--locked .tile__coord {
+  color: rgba(209, 250, 229, 0.9);
+}
+
+.tile__label {
+  font-size: 9px;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  padding: 0 1px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 420px) {
+  .tile__label {
+    font-size: 10.5px;
+  }
+}
+
+.tile__glyph {
+  font-size: 13px;
+  line-height: 1;
+  color: #a7f3d0;
+  text-shadow: 0 0 14px rgba(16, 185, 129, 0.8);
+}
+
+.tile--locked[data-tier="KEYSTONE"] .tile__glyph {
+  color: #fde68a;
+  text-shadow: 0 0 16px rgba(251, 191, 36, 0.9);
+}
+
+.tile__badge {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  color: rgba(209, 250, 229, 0.92);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tile__bearing {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  color: rgba(167, 243, 208, 0.85);
+}
+
+.tile__arrow {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--color-signal-soft);
+  text-shadow: 0 0 14px rgba(245, 158, 11, 0.8);
+}
+
+.tile__delta {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+.tile__elim {
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.tile__heat {
+  position: absolute;
+  inset: auto 2px 1px 2px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tile__heat-track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+
+.tile__heat-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #ff4500);
+}
+
+.tile__heat-value {
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  line-height: 1;
+  color: #cbd5f5;
+}
+
+.tile__ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 69, 0, 0.55);
+  animation: radar-ripple 700ms ease-out forwards;
+  pointer-events: none;
+}
+
+/* ------------------------------ meters --------------------------------- */
+
+.meter-pip {
+  width: 100%;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.18);
+  transform: skewX(-18deg);
+  transition:
+    background 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.meter-pip--filled {
+  background: linear-gradient(90deg, #ff4500, #ffa04d);
+  box-shadow: 0 0 12px -2px rgba(255, 69, 0, 0.8);
+}
+
+.lock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 7px;
+  border: 1px solid var(--tl-border);
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+.lock-chip--on {
+  color: #d1fae5;
+  border-color: rgba(16, 185, 129, 0.6);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.streak-value {
+  animation: streak-pop 460ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  display: inline-block;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.08) 0%,
+    rgba(148, 163, 184, 0.18) 40%,
+    rgba(148, 163, 184, 0.08) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+.drawer-panel {
+  animation: drawer-up 240ms ease-out both;
+}
+
+.sheet-enter {
+  animation: fade-in 180ms ease-out both;
+}
+
+.share-card {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: rgba(8, 11, 18, 0.9);
+  border: 1px solid var(--tl-border);
+  border-radius: 10px;
+  padding: 10px;
+  color: #cbd5f5;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+@keyframes lock-snap {
+  0% {
+    transform: scale(0.82);
+    filter: brightness(2.2);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes radar-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+    box-shadow: 0 0 0 0 rgba(255, 69, 0, 0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+    box-shadow: 0 0 0 12px rgba(255, 69, 0, 0);
+  }
+}
+
+@keyframes streak-pop {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes drawer-up {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile--locked,
+  .streak-value,
+  .skeleton,
+  .drawer-panel,
+  .sheet-enter,
+  .tile__ripple {
+    animation: none !important;
+    transition: none !important;
+  }
+}

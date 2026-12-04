@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>THREADLOCK · Reddit post showcase</title>
+    <style>
+      :root {
+        --reddit-bg: #0b1416;
+        --surface: #0e1113;
+        --surface-2: #131f23;
+        --border: #2a3236;
+        --text: #d7dadc;
+        --muted: #82959b;
+        --faint: #5c6c74;
+        --ember: #ff4500;
+        --ember-soft: #ff6a33;
+        --lock: #10b981;
+        --signal: #f59e0b;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        height: 1080px;
+        width: 1920px;
+        overflow: hidden;
+        background: var(--reddit-bg);
+        color: var(--text);
+        font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(1200px 600px at 50% -220px, rgba(255, 69, 0, 0.16), transparent 70%),
+          radial-gradient(900px 500px at 90% 0%, rgba(16, 185, 129, 0.08), transparent 65%);
+      }
+
+      /* ------------------------------- top nav ------------------------------ */
+      .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 0 32px;
+        background: rgba(14, 17, 19, 0.96);
+        border-bottom: 1px solid #1c252a;
+        z-index: 40;
+      }
+
+      .brand { display: flex; align-items: center; gap: 10px; }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ff7a3d, var(--ember) 70%);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 0 22px rgba(255, 69, 0, 0.45);
+      }
+
+      .brand-mark svg { width: 20px; height: 20px; }
+
+      .brand-word {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: #f2f4f5;
+      }
+
+      .search {
+        flex: 0 0 460px;
+        height: 38px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid #253035;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 16px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .search svg { width: 17px; height: 17px; opacity: 0.8; }
+
+      .nav-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+
+      .nav-btn {
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #dfe4e6;
+        border: 1px solid #2b353a;
+      }
+
+      .nav-btn--primary {
+        background: var(--ember);
+        border-color: var(--ember);
+        color: #fff;
+      }
+
+      .nav-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 1px solid #33403f;
+        background: #1a262b;
+      }
+
+      .nav-avatar img, .post-avatar img, .rail-avatar img, .comment-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* ------------------------------- layout ------------------------------ */
+      .content {
+        position: absolute;
+        top: 72px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 1300px;
+        display: grid;
+        grid-template-columns: 720px 552px;
+        column-gap: 28px;
+        align-items: start;
+      }
+
+      .post {
+        background: var(--surface);
+        border: 1px solid #1d262b;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px -50px rgba(0, 0, 0, 0.95);
+      }
+
+      .post-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px 8px;
+      }
+
+      .post-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: linear-gradient(140deg, #1f3b33, #0f1c1a);
+        border: 1px solid #2c3a3a;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        font-weight: 800;
+        color: #7dd3b7;
+        flex: 0 0 auto;
+      }
+
+      .post-ident { min-width: 0; }
+
+      .post-sub {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #e8ecee;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .post-meta { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+      .post-flag {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .flair {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        padding: 0 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--ember-soft);
+        background: rgba(255, 69, 0, 0.12);
+        border: 1px solid rgba(255, 69, 0, 0.42);
+        letter-spacing: 0.02em;
+      }
+
+      .kebab { color: var(--faint); font-size: 18px; letter-spacing: 1px; }
+
+      .post-title {
+        padding: 2px 16px 12px;
+        font-size: 20px;
+        line-height: 1.25;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+        color: #f3f5f6;
+      }
+
+      .post-title .vault { color: var(--ember-soft); }
+
+      .app-frame {
+        position: relative;
+        height: 758px;
+        border-top: 1px solid #1b2429;
+        border-bottom: 1px solid #1b2429;
+        background: #080b12;
+      }
+
+      .app-frame iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #080b12;
+      }
+
+      .post-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        height: 46px;
+      }
+
+      .action {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: #151f24;
+        border: 1px solid #253035;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #cfd6d9;
+      }
+
+      .action--vote { color: var(--ember-soft); }
+
+      .action svg { width: 15px; height: 15px; }
+
+      /* -------------------------------- rail ------------------------------- */
+      .rail { display: flex; flex-direction: column; gap: 16px; }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid #1d262b;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px -60px rgba(0, 0, 0, 0.9);
+      }
+
+      .community { height: 300px; position: relative; }
+
+      .banner {
+        height: 60px;
+        background:
+          radial-gradient(300px 120px at 20% 0%, rgba(255, 69, 0, 0.55), transparent 70%),
+          linear-gradient(120deg, #14252a, #0f1a1e);
+      }
+
+      .community-body { padding: 0 18px 16px; }
+
+      .rail-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-top: -22px;
+        border: 3px solid var(--surface);
+        background: #14211f;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        font-weight: 800;
+        color: #7dd3b7;
+      }
+
+      .community-name {
+        margin-top: 8px;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.2px;
+      }
+
+      .community-tag { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+      .community-desc {
+        margin-top: 10px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: #aab6bb;
+      }
+
+      .community-stats {
+        display: flex;
+        gap: 22px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #1c252a;
+      }
+
+      .stat-num { font-size: 15px; font-weight: 700; color: #eef1f2; }
+      .stat-label { font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+      .install-row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 18px;
+        background: rgba(16, 185, 129, 0.07);
+        border-top: 1px solid rgba(16, 185, 129, 0.22);
+        font-size: 11.5px;
+        color: #86e3bf;
+      }
+
+      .install-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--lock);
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
+      }
+
+      /* ------------------------------ comments ----------------------------- */
+      .comments { height: 596px; display: flex; flex-direction: column; }
+
+      .comments-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 18px;
+        border-bottom: 1px solid #1c252a;
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+
+      .comments-head span.count { color: var(--muted); font-weight: 600; }
+
+      .composer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 18px;
+        border-bottom: 1px solid #1c252a;
+      }
+
+      .composer .pill {
+        flex: 1;
+        height: 36px;
+        border-radius: 999px;
+        border: 1px solid #263136;
+        background: #121a1f;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        font-size: 12.5px;
+        color: var(--faint);
+      }
+
+      .thread { padding: 6px 18px 12px; overflow: hidden; }
+
+      .comment {
+        display: flex;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid #161e22;
+      }
+
+      .comment:last-child { border-bottom: 0; }
+
+      .comment-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex: 0 0 auto;
+        background: #17262b;
+        border: 1px solid #2a353a;
+      }
+
+      .comment-main { min-width: 0; flex: 1; }
+
+      .comment-top { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); }
+
+      .comment-user { font-weight: 700; color: #dfe4e6; font-size: 12px; }
+
+      .comment-op {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #7fb7ff;
+        background: rgba(77, 148, 255, 0.14);
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+
+      .comment-body { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: #c6d0d4; }
+
+      .signal {
+        margin-top: 8px;
+        border-radius: 10px;
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        background:
+          linear-gradient(180deg, rgba(16, 185, 129, 0.09), rgba(8, 12, 18, 0.9));
+        padding: 10px 12px;
+        transform-origin: top center;
+      }
+
+      .signal pre {
+        margin: 0;
+        font-family: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+        font-size: 10.6px;
+        line-height: 1.62;
+        color: #d3e6df;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .signal-hidden { opacity: 0; transform: translateY(-6px) scale(0.985); }
+
+      .signal-enter { animation: signal-in 620ms cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+
+      @keyframes signal-in {
+        0% { opacity: 0; transform: translateY(-10px) scale(0.98); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.0); }
+        45% { opacity: 1; box-shadow: 0 0 34px -6px rgba(16, 185, 129, 0.75); }
+        100% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      }
+
+      .just-now {
+        color: var(--lock);
+        font-weight: 600;
+      }
+
+      .comment-actions { display: flex; gap: 12px; margin-top: 6px; font-size: 10.5px; color: var(--faint); }
+
+      .ambient { opacity: 0.92; }
+
+      /* ------------------------------- overlays ---------------------------- */
+      #cursor {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 26px;
+        height: 30px;
+        z-index: 90;
+        pointer-events: none;
+        transform: translate(-3px, -2px);
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.75));
+        opacity: 0;
+      }
+
+      #ring {
+        position: fixed;
+        z-index: 80;
+        pointer-events: none;
+        border: 2px solid rgba(255, 106, 51, 0.9);
+        border-radius: 12px;
+        box-shadow:
+          0 0 0 1px rgba(255, 106, 51, 0.35),
+          0 0 26px 4px rgba(255, 69, 0, 0.35),
+          inset 0 0 24px rgba(255, 69, 0, 0.12);
+        opacity: 0;
+        transition: opacity 220ms ease, left 420ms cubic-bezier(0.16, 1, 0.3, 1),
+          top 420ms cubic-bezier(0.16, 1, 0.3, 1), width 420ms cubic-bezier(0.16, 1, 0.3, 1),
+          height 420ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      #ring.on { opacity: 1; }
+
+      #ring .tag {
+        position: absolute;
+        left: -2px;
+        top: -28px;
+        height: 22px;
+        padding: 0 9px;
+        border-radius: 6px;
+        background: var(--ember);
+        color: #fff;
+        font-family: "JetBrains Mono", Consolas, monospace;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+        box-shadow: 0 6px 18px -6px rgba(255, 69, 0, 0.9);
+      }
+
+      #ring .tag--below {
+        top: auto;
+        bottom: -28px;
+      }
+
+      #ring .tag--inside {
+        top: 8px;
+        left: 8px;
+      }
+
+      .ripple {
+        position: fixed;
+        z-index: 85;
+        width: 12px;
+        height: 12px;
+        margin: -6px 0 0 -6px;
+        border-radius: 50%;
+        pointer-events: none;
+        background: rgba(255, 106, 51, 0.55);
+        animation: ripple 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes ripple {
+        0% { transform: scale(0.4); opacity: 0.95; box-shadow: 0 0 0 0 rgba(255, 106, 51, 0.55); }
+        70% { opacity: 0.35; box-shadow: 0 0 0 26px rgba(255, 106, 51, 0); }
+        100% { transform: scale(1.1); opacity: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+            <path d="M22 11.5a2.4 2.4 0 0 0-4.1-1.7 11.9 11.9 0 0 0-5.6-1.7l1-4.2 3 .6a1.8 1.8 0 1 0 .2-1.3l-3.4-.7a.6.6 0 0 0-.7.5l-1.1 4.9a11.9 11.9 0 0 0-5.7 1.7 2.4 2.4 0 1 0-2.7 3.8 4.5 4.5 0 0 0-.1.9c0 3.4 4 6.2 8.9 6.2s8.9-2.8 8.9-6.2a4.5 4.5 0 0 0-.1-.9A2.4 2.4 0 0 0 22 11.5ZM7.3 13.4a1.4 1.4 0 1 1 1.4-1.4 1.4 1.4 0 0 1-1.4 1.4Zm8.4 3.6a5.4 5.4 0 0 1-3.7 1.1 5.4 5.4 0 0 1-3.7-1.1.5.5 0 0 1 .7-.8 4.6 4.6 0 0 0 3 .8 4.6 4.6 0 0 0 3-.8.5.5 0 0 1 .7.8Zm.9-3.6a1.4 1.4 0 1 1 1.4-1.4 1.4 1.4 0 0 1-1.4 1.4Z"/>
+          </svg>
+        </div>
+        <div class="brand-word">reddit</div>
+      </div>
+
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#82959b" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" />
+        </svg>
+        <span>Search Reddit</span>
+      </div>
+
+      <div class="nav-right">
+        <div class="nav-btn">Get App</div>
+        <div class="nav-btn nav-btn--primary">Log In</div>
+        <div class="nav-avatar"><img id="nav-avatar" alt="" /></div>
+      </div>
+    </nav>
+
+    <main class="content">
+      <article class="post">
+        <div class="post-head">
+          <div class="post-avatar" id="post-avatar-fallback">T</div>
+          <div class="post-ident">
+            <div class="post-sub">r/threadlock_game_dev</div>
+            <div class="post-meta">Posted by <span id="post-author">u/JoffinRanjith</span> · 2h</div>
+          </div>
+          <div class="post-flag">
+            <div class="flair">🎮 Game of the Day</div>
+            <div class="kebab">···</div>
+          </div>
+        </div>
+
+        <h1 class="post-title" id="post-title">THREADLOCK · <span class="vault">TL-0791-CA</span> · Culinary Alchemy</h1>
+
+        <div class="app-frame" id="app-frame">
+          <iframe id="app" title="THREADLOCK interactive post" allow="clipboard-write"></iframe>
+        </div>
+
+        <div class="post-actions">
+          <div class="action action--vote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 4.5 20 13h-5v6.5H9V13H4z" />
+            </svg>
+            <span id="vote-count">1.4k</span>
+          </div>
+          <div class="action" id="streak-chip">🔥 <span id="streak-text">2-day streak</span></div>
+          <div class="action">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12Z" />
+            </svg>
+            <span id="comment-count">248</span>
+          </div>
+          <div class="action">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+            </svg>
+            <span>Share</span>
+          </div>
+          <div class="action">🎮 threadlock-game</div>
+        </div>
+      </article>
+
+      <aside class="rail">
+        <section class="card community">
+          <div class="banner"></div>
+          <div class="community-body">
+            <div class="rail-avatar" id="rail-avatar-fallback">T</div>
+            <div class="community-name">r/threadlock_game_dev</div>
+            <div class="community-tag" id="community-tag">🔓 Initiate · u/JoffinRanjith</div>
+            <p class="community-desc">
+              One shared 5×5 vault a day. Six probes, four locks. Post your spoiler-free
+              Signal Card and keep the streak alive.
+            </p>
+            <div class="community-stats">
+              <div>
+                <div class="stat-num" id="stat-members">12.4k</div>
+                <div class="stat-label">Members</div>
+              </div>
+              <div>
+                <div class="stat-num" id="stat-online">318</div>
+                <div class="stat-label">Online</div>
+              </div>
+              <div>
+                <div class="stat-num" id="stat-probes">1.9k</div>
+                <div class="stat-label">Probes today</div>
+              </div>
+            </div>
+          </div>
+          <div class="install-row">
+            <span class="install-dot"></span>
+            <strong style="font-weight: 700">threadlock-game</strong> installed · Devvit Web
+          </div>
+        </section>
+
+        <section class="card comments">
+          <div class="comments-head">Comments <span class="count" id="thread-count">248</span></div>
+          <div class="composer">
+            <div class="comment-avatar"><img id="composer-avatar" alt="" /></div>
+            <div class="pill">Add a comment…</div>
+          </div>
+          <div class="thread" id="thread">
+            <div class="comment" id="signal-comment" style="display: none">
+              <div class="comment-avatar"><img id="signal-avatar" alt="" /></div>
+              <div class="comment-main">
+                <div class="comment-top">
+                  <span class="comment-user">u/JoffinRanjith</span>
+                  <span class="comment-op">OP</span>
+                  <span class="just-now">just now</span>
+                </div>
+                <div class="signal signal-hidden" id="signal-card"><pre id="signal-text"></pre></div>
+                <div class="comment-actions">
+                  <span>▲ 42</span><span>Reply</span><span>Share</span><span>Save</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="comment ambient">
+              <div class="comment-avatar"><img id="ambient-1" alt="" /></div>
+              <div class="comment-main">
+                <div class="comment-top">
+                  <span class="comment-user">u/cipherfox</span>
+                  <span>3h</span>
+                </div>
+                <div class="comment-body">
+                  21 days straight. Today’s resonance is a filthy little liar — trust the Δ, not your gut. 🛰️
+                </div>
+                <div class="comment-actions"><span>▲ 96</span><span>Reply</span><span>Share</span></div>
+              </div>
+            </div>
+
+            <div class="comment ambient">
+              <div class="comment-avatar"><img id="ambient-2" alt="" /></div>
+              <div class="comment-main">
+                <div class="comment-top">
+                  <span class="comment-user">u/obsidian_kate</span>
+                  <span>2h</span>
+                </div>
+                <div class="comment-body">
+                  Cracked it in four. The heatmap says 38% of you are still mashing C3. 💀
+                </div>
+                <div class="comment-actions"><span>▲ 61</span><span>Reply</span><span>Share</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <div id="ring"><div class="tag" id="ring-tag"></div></div>
+    <div id="cursor">
+      <svg viewBox="0 0 26 30" aria-hidden="true">
+        <path d="M4 2.2 21.4 15l-8.2 1.3 4.2 9.2-3.7 1.7-4.2-9.3L4 23.6Z"
+          fill="#ffffff" stroke="#0b0f17" stroke-width="1.6" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      const appUrl = params.get('app') || 'http://127.0.0.1:5199';
+
+      const cursor = document.getElementById('cursor');
+      const ring = document.getElementById('ring');
+      const ringTag = document.getElementById('ring-tag');
+
+      let cursorPos = { x: 960, y: 900 };
+      let tween = null;
+
+      function paint() {
+        cursor.style.transform = `translate(${cursorPos.x - 3}px, ${cursorPos.y - 2}px)`;
+      }
+
+      window.__tl = {
+        appUrl,
+        ready: false,
+
+        showCursor(show = true) {
+          cursor.style.opacity = show ? '1' : '0';
+          paint();
+        },
+
+        cursorTo(x, y, duration = 600) {
+          const from = { ...cursorPos };
+          const start = performance.now();
+          if (tween) cancelAnimationFrame(tween);
+          cursor.style.opacity = '1';
+          return new Promise((resolve) => {
+            const step = (now) => {
+              const t = Math.min(1, (now - start) / Math.max(1, duration));
+              const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+              cursorPos = { x: from.x + (x - from.x) * e, y: from.y + (y - from.y) * e };
+              paint();
+              if (t < 1) tween = requestAnimationFrame(step);
+              else { tween = null; resolve(); }
+            };
+            tween = requestAnimationFrame(step);
+          });
+        },
+
+        ripple(x, y) {
+          const el = document.createElement('div');
+          el.className = 'ripple';
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 760);
+        },
+
+        ring(x, y, w, h, label = '') {
+          ring.style.left = `${x}px`;
+          ring.style.top = `${y}px`;
+          ring.style.width = `${w}px`;
+          ring.style.height = `${h}px`;
+          ringTag.textContent = label;
+          ringTag.classList.toggle('tag--below', y < 140 && h <= 380);
+          ringTag.classList.toggle('tag--inside', h > 380);
+          ringTag.style.display = label ? 'flex' : 'none';
+          ring.classList.add('on');
+        },
+
+        clearRing() {
+          ring.classList.remove('on');
+        },
+
+        setPost({ title, vaultId, subtitle, username }) {
+          const el = document.getElementById('post-title');
+          el.innerHTML = `${title || 'THREADLOCK'} · <span class="vault">${vaultId || ''}</span> · ${subtitle || ''}`;
+          if (username) {
+            document.getElementById('post-author').textContent = `u/${username}`;
+          }
+        },
+
+        setFlair({ emoji, label, streak, username }) {
+          document.getElementById('community-tag').textContent = `${emoji} ${label} · u/${username}`;
+          document.getElementById('streak-text').textContent = `${streak}-day streak`;
+        },
+
+        setCommunity({ heatmap, leaderboard, username }) {
+          if (heatmap) {
+            document.getElementById('stat-probes').textContent =
+              heatmap.totalProbes >= 1000
+                ? `${(heatmap.totalProbes / 1000).toFixed(1)}k`
+                : String(heatmap.totalProbes);
+            document.getElementById('stat-online').textContent = String(120 + (heatmap.sessions % 400));
+          }
+          if (Array.isArray(leaderboard)) {
+            leaderboard.slice(0, 2).forEach((entry, index) => {
+              const img = document.getElementById(`ambient-${index + 1}`);
+              if (img && entry.snoovatarUrl) img.src = entry.snoovatarUrl;
+            });
+          }
+        },
+
+        setAvatars(url) {
+          for (const id of ['nav-avatar', 'signal-avatar', 'composer-avatar', 'ambient-1', 'ambient-2']) {
+            const img = document.getElementById(id);
+            if (img && url) img.src = url;
+          }
+        },
+
+        setComment(text, { author = 'u/JoffinRanjith', reveal = true } = {}) {
+          const wrap = document.getElementById('signal-comment');
+          const card = document.getElementById('signal-card');
+          document.getElementById('signal-text').textContent = text;
+          wrap.style.display = 'flex';
+          const user = wrap.querySelector('.comment-user');
+          if (user) user.textContent = author;
+          if (reveal) {
+            card.classList.remove('signal-hidden');
+            card.classList.remove('signal-enter');
+            void card.offsetWidth;
+            card.classList.add('signal-enter');
+          }
+          const count = document.getElementById('comment-count');
+          count.textContent = String(Number(count.textContent || '248') + 1);
+          document.getElementById('thread-count').textContent = count.textContent;
+        },
+
+        hasComment() {
+          return document.getElementById('signal-comment').style.display !== 'none';
+        },
+      };
+
+      const frame = document.getElementById('app');
+      frame.src = appUrl;
+      frame.addEventListener('load', () => { window.__tl.ready = true; });
+      paint();
+    </script>
+  </body>
+</html>
